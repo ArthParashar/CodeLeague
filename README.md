@@ -22,6 +22,33 @@ their problem-solving performance.
 - Database: MySQL (Planned)
 - Data Source: LeetCode GraphQL
 
+
+## Automated Testing
+
+CodeLeague uses pytest to verify backend functionality
+and prevent regressions during development.
+
+### Test Coverage
+
+- Profile statistics extraction
+- Daily accepted submission tracking
+- Duplicate submission prevention
+- Previous-day submission filtering
+- Network connection failure handling
+- Request timeout handling
+- Invalid username handling
+
+### Running Tests
+
+From the backend directory:
+
+```bash
+python -m pytest -v
+```
+
+Current test status: 7 out of 7 tests passing.
+
+
 ## Development Progress
 
 
@@ -37,15 +64,17 @@ their problem-solving performance.
 - [x] Track multiple friends
 - [x] Create terminal leaderboard
 
+
 ### Phase 2: Backend Development
 
-- [ ] Improve error handling
-- [ ] Organize backend code
-- [ ] Implement automated testing
+- [x] Improve error handling
+- [x] Organize backend code
+- [x] Implement automated testing
 - [ ] Set up FastAPI
 - [ ] Create REST API endpoints
 - [ ] Set up MySQL database
 - [ ] Integrate backend with database
+
 
 ## Current Features
 
@@ -56,6 +85,11 @@ their problem-solving performance.
 - Accept usernames dynamically
 - Generate a ranked terminal leaderboard
 - Handle failed user requests
+- Structured and reusable backend functions
+- HTTP and GraphQL error handling
+- Network failure and timeout handling
+- Automated unit testing using pytest
+- Python dependency management
 
 ## Current Limitations
 

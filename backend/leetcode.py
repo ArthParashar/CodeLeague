@@ -25,24 +25,58 @@ query userStats($username: String!) {
 }
 """
 
+def fetch_leetcode_data(username):
 
-def get_user_stats(username):
+    try:
 
-    response = requests.post(
-        url,
-        json={
-            "query": query,
-            "variables": {"username": username}
-        },
-        timeout=15
-    )
+        response = requests.post(
+            url,
+            json={
+                "query": query,
+                "variables": {"username": username}
+            },
+            timeout=15
+        )
 
-    response.raise_for_status()
+        response.raise_for_status()
 
-    data = response.json()
+    except requests.exceptions.Timeout:
+        raise ValueError("LeetCode request timed out")
+
+    except requests.exceptions.ConnectionError:
+        raise ValueError("Unable to connect to LeetCode")
+
+    except requests.exceptions.HTTPError as error:
+
+        status = error.response.status_code
+
+        if status == 429:
+            raise ValueError("Too many requests. Try again later")
+
+        raise ValueError(f"LeetCode HTTP error: {status}")
+
+    except requests.exceptions.RequestException as error:
+        raise ValueError(f"Request failed: {error}")
+
+    try:
+        data = response.json()
+
+    except ValueError:
+        raise ValueError("Invalid JSON response from LeetCode")
 
     if data.get("errors"):
-        raise ValueError("GraphQL request failed")
+        message = data["errors"][0].get(
+            "message", "Unknown GraphQL error"
+        )
+        raise ValueError(f"GraphQL error: {message}")
+
+    if not isinstance(data.get("data"), dict):
+        raise ValueError("Unexpected API response")
+
+    return data
+
+
+def process_user_stats(data):
 
     user = data["data"]["matchedUser"]
 
@@ -106,14 +140,30 @@ def get_user_stats(username):
 
     return result
 
+def get_user_stats(username):
+
+    data = fetch_leetcode_data(username)
+
+    result = process_user_stats(data)
+
+    return result
+
 
 if __name__ == "__main__":
 
-    username = input("Enter LeetCode username: ")
+    username = input("Enter LeetCode username: ").strip()
 
-    result = get_user_stats(username)
+    if not username:
+        print("Username cannot be empty")
 
-    if result is None:
-        print("User not found")
     else:
-        print(result)
+        try:
+            result = get_user_stats(username)
+
+            if result is None:
+                print("User not found")
+            else:
+                print(result)
+
+        except ValueError as error:
+            print("Error:", error)

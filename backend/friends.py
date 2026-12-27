@@ -31,6 +31,10 @@ for username in friends:
         print("Error fetching", username, ":", error)
 
 
+if not all_stats:
+    print("\nNo user statistics available.")
+    print("Please check your usernames or internet connection.")
+    exit()
 
 all_stats.sort(
     key=lambda user: (
