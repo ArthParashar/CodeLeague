@@ -24,6 +24,7 @@ their problem-solving performance.
 
 ## Development Progress
 
+
 ### Phase 1: Data Extraction
 
 - [x] Create project folders
@@ -33,8 +34,36 @@ their problem-solving performance.
 - [x] Successfully fetch LeetCode profile
 - [x] Format profile statistics
 - [x] Fetch today's accepted submissions
-- [ ] Track multiple friends
-- [ ] Create terminal leaderboard
+- [x] Track multiple friends
+- [x] Create terminal leaderboard
+
+### Phase 2: Backend Development
+
+- [ ] Improve error handling
+- [ ] Organize backend code
+- [ ] Implement automated testing
+- [ ] Set up FastAPI
+- [ ] Create REST API endpoints
+- [ ] Set up MySQL database
+- [ ] Integrate backend with database
+
+## Current Features
+
+- Retrieve LeetCode profile statistics
+- Track daily accepted questions in IST
+- Prevent duplicate question counting
+- Track multiple LeetCode users
+- Accept usernames dynamically
+- Generate a ranked terminal leaderboard
+- Handle failed user requests
+
+## Current Limitations
+
+- Uses an unofficial LeetCode GraphQL endpoint.
+- Daily tracking checks the 20 most recent accepted submissions.
+- Previously solved questions accepted again count towards daily activity.
+- Historical statistics are not stored yet.
+- Currently operates through the terminal.
 
 ## Project Status
 

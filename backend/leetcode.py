@@ -1,7 +1,8 @@
-from datetime import datetime, timezone, timedelta
+
 import requests
+from datetime import datetime, timezone, timedelta
+
 url = "https://leetcode.com/graphql"
-username = input("Enter LeetCode username: ")
 
 query = """
 query userStats($username: String!) {
@@ -24,60 +25,95 @@ query userStats($username: String!) {
 }
 """
 
-response = requests.post(
-    url,
-    json={
-        "query": query,
-        "variables": {"username": username}
-    },
-    timeout=15
-)
 
-response.raise_for_status()
+def get_user_stats(username):
 
-data = response.json()
+    response = requests.post(
+        url,
+        json={
+            "query": query,
+            "variables": {"username": username}
+        },
+        timeout=15
+    )
 
-user = data["data"]["matchedUser"]
+    response.raise_for_status()
 
-stats = user["submitStats"]["acSubmissionNum"]
+    data = response.json()
 
-print("\n========== CODELEAGUE ==========")
-print("Username:", user["username"])
-print("--------------------------------")
+    if data.get("errors"):
+        raise ValueError("GraphQL request failed")
 
-for item in stats:
-    print(item["difficulty"], ":", item["count"])
+    user = data["data"]["matchedUser"]
 
-print("================================")
+    if user is None:
+        return None
+
+    stats = user["submitStats"]["acSubmissionNum"]
+
+    result = {
+        "username": user["username"],
+        "total": 0,
+        "easy": 0,
+        "medium": 0,
+        "hard": 0,
+        "today": 0
+    }
+
+    for item in stats:
+
+        difficulty = item["difficulty"]
+        count = item["count"]
+
+        if difficulty == "All":
+            result["total"] = count
+
+        elif difficulty == "Easy":
+            result["easy"] = count
+
+        elif difficulty == "Medium":
+            result["medium"] = count
+
+        elif difficulty == "Hard":
+            result["hard"] = count
+
+    ist = timezone(timedelta(hours=5, minutes=30))
+    today = datetime.now(ist).date()
+
+    submissions = data["data"]["recentAcSubmissionList"]
+
+    solved_today = set()
+    questions = []
+
+    for submission in submissions:
+
+        timestamp = int(submission["timestamp"])
+        date = datetime.fromtimestamp(timestamp, ist)
+
+        if date.date() == today:
+
+            if submission["titleSlug"] not in solved_today:
+
+                solved_today.add(submission["titleSlug"])
+
+                questions.append({
+                    "title": submission["title"],
+                    "time": date.strftime("%I:%M:%S %p")
+                })
+
+    result["today"] = len(solved_today)
+    result["questions"] = questions
+
+    return result
 
 
+if __name__ == "__main__":
 
-ist = timezone(timedelta(hours=5, minutes=30))
+    username = input("Enter LeetCode username: ")
 
-today = datetime.now(ist).date()
+    result = get_user_stats(username)
 
-submissions = data["data"]["recentAcSubmissionList"]
-
-solved_today = set()
-
-print("\nToday's Accepted Questions:")
-print("--------------------------------")
-
-for submission in submissions:
-
-    timestamp = int(submission["timestamp"])
-
-    date = datetime.fromtimestamp(timestamp, ist)
-
-    if date.date() == today:
-
-        if submission["titleSlug"] not in solved_today:
-
-            solved_today.add(submission["titleSlug"])
-
-            time = date.strftime("%I:%M:%S %p")
-
-            print(submission["title"], "-", time)
-
-print("--------------------------------")
-print("Questions Solved Today:", len(solved_today))
+    if result is None:
+        print("User not found")
+    else:
+        print(result)
