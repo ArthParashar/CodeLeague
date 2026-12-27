@@ -32,7 +32,7 @@ their problem-solving performance.
 - [x] Create LeetCode integration script
 - [x] Successfully fetch LeetCode profile
 - [x] Format profile statistics
-- [ ] Fetch today's accepted submissions
+- [x] Fetch today's accepted submissions
 - [ ] Track multiple friends
 - [ ] Create terminal leaderboard
 

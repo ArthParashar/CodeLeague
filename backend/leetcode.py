@@ -1,8 +1,7 @@
-
+from datetime import datetime, timezone, timedelta
 import requests
 url = "https://leetcode.com/graphql"
 username = input("Enter LeetCode username: ")
-
 
 query = """
 query userStats($username: String!) {
@@ -24,7 +23,6 @@ query userStats($username: String!) {
     }
 }
 """
-
 
 response = requests.post(
     url,
@@ -52,9 +50,34 @@ for item in stats:
 
 print("================================")
 
+
+
+ist = timezone(timedelta(hours=5, minutes=30))
+
+today = datetime.now(ist).date()
+
 submissions = data["data"]["recentAcSubmissionList"]
 
-print("\nRecent Accepted Submissions:")
+solved_today = set()
+
+print("\nToday's Accepted Questions:")
+print("--------------------------------")
 
 for submission in submissions:
-    print(submission["title"], submission["timestamp"])
+
+    timestamp = int(submission["timestamp"])
+
+    date = datetime.fromtimestamp(timestamp, ist)
+
+    if date.date() == today:
+
+        if submission["titleSlug"] not in solved_today:
+
+            solved_today.add(submission["titleSlug"])
+
+            time = date.strftime("%I:%M:%S %p")
+
+            print(submission["title"], "-", time)
+
+print("--------------------------------")
+print("Questions Solved Today:", len(solved_today))
