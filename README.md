@@ -18,7 +18,23 @@ their problem-solving performance.
 ## Technology Stack
 
 - Frontend: React.js, Tailwind CSS (Planned)
-- Backend: Python, FastAPI (Planned)
+### Backend
+- Python
+- FastAPI
+- Uvicorn
+- LeetCode GraphQL API
+- Requests
+
+### Testing
+- Pytest
+- HTTPX
+- FastAPI TestClient
+
+### Version Control
+- Git
+- GitHub
+
+
 - Database: MySQL (Planned)
 - Data Source: LeetCode GraphQL
 
